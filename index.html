@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Вгадай жанр</title>
+<meta name="claude:search" content="Навчальна музична гра-вікторина: звучить фрагмент музики, а гравець вибирає жанр із чотирьох варіантів і отримує очки. Після відповіді показано ознаки жанру: інструменти, темп, структуру й вокал. Сторінка схожа на синє радіо з динаміком і шкалою частот. Два режими: справжні треки, що грають через прихований плеєр YouTube без показу назви, і синтезовані зразки жанрів.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: grown-up game, warm and quick, a radio quiz at home
+   IDEA: a transistor radio you tune; each round is a new station
+   PICTURE: the cobalt radio itself: speaker grille, tuning dial, big play key
+   COLOUR and TYPE: cobalt body, white ground, coral accent; Unbounded + Onest
+   LAYOUT: radio on top, answers under it, feedback card below; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0e22);--ink:light-dark(#121530,#eef0ff);--mut:light-dark(#5a5f80,#a6abd0);
+--rad:light-dark(#2340d8,#2b45e6);--rad2:light-dark(#1a31a8,#1b2c9e);--acc:#ff5a4e;--ok:light-dark(#0f8a5f,#3fd49a);--card:light-dark(#f2f4ff,#161a3a);--line:light-dark(#d7dbf5,#2a2f5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Unbounded,Onest,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,4.4vw,40px)}h2{font-size:clamp(20px,3vw,26px)}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,14px) 48px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top p{margin:4px 0 0;color:var(--mut)}
+.radio{background:linear-gradient(180deg,var(--rad),var(--rad2));border-radius:28px;padding:22px;color:#fff;display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:22px;box-shadow:0 18px 40px -18px #1a31a8aa,inset 0 2px 0 #ffffff40}
+.grille{border-radius:18px;background:radial-gradient(circle,#0c1660 2.6px,transparent 3.2px) 0 0/12px 12px,#1b2c9e;box-shadow:inset 0 3px 8px #0006;display:grid;place-items:center;min-height:170px}
+.eq{display:flex;gap:5px;align-items:end;height:60px}.eq i{width:9px;height:12px;background:#fff;border-radius:3px;opacity:.85}
+.on .eq i{animation:b .6s ease-in-out infinite alternate}.eq i:nth-child(2){animation-delay:-.2s}.eq i:nth-child(3){animation-delay:-.45s}.eq i:nth-child(4){animation-delay:-.1s}.eq i:nth-child(5){animation-delay:-.33s}
+@keyframes b{to{height:58px}}@media(prefers-reduced-motion:reduce){.on .eq i{animation:none;height:40px}}
+.dial{background:#fbfbff;border-radius:12px;height:58px;position:relative;overflow:hidden;color:#1a2a90;box-shadow:inset 0 2px 6px #0003}
+.dial .ticks{position:absolute;inset:8px 10px 24px;background:repeating-linear-gradient(90deg,#1a2a90 0 1.5px,transparent 1.5px 4%),repeating-linear-gradient(90deg,#1a2a90 0 2px,transparent 2px 20%);background-size:100% 50%,100% 100%;background-repeat:no-repeat;background-position:bottom,bottom}
+.dial .nums{position:absolute;left:10px;right:10px;bottom:4px;display:flex;justify-content:space-between;font:600 11px Onest,sans-serif}
+.needle{position:absolute;top:4px;bottom:4px;width:3px;background:var(--acc);border-radius:2px;left:50%;transition:left .7s cubic-bezier(.3,1.4,.5,1)}
+.panel{display:flex;flex-direction:column;gap:14px;justify-content:space-between}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.play{width:74px;height:74px;border-radius:50%;border:0;background:#fff;color:var(--rad);cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 0 #0c1660,0 10px 20px #0005;flex:none}
+.play:active{transform:translateY(3px);box-shadow:0 3px 0 #0c1660}
+.play svg{width:30px;height:30px}
+.status{flex:1;min-width:150px}.status b{display:block;font-family:Unbounded,sans-serif;font-size:18px}.status span{opacity:.85;font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{background:#ffffff26;border-radius:99px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.ext{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 16px Onest,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.fill{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.w{background:#fff;color:var(--rad);border-color:#fff}
+.btn:focus-visible,.opt:focus-visible,.play:focus-visible,.seg button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.q{margin:26px 0 12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{font:600 17px Onest,sans-serif;min-height:56px;text-align:left;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--rad)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.wrong{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.opt:disabled{cursor:default}
+.fb{margin-top:18px;border-radius:18px;background:var(--card);border:1px solid var(--line);padding:20px}
+.fb .verdict{font-family:Unbounded,sans-serif;font-size:20px;margin-bottom:6px}
+.fb dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:14px 0}
+.fb dt{color:var(--mut)}.fb dd{margin:0}
+.fb a{color:var(--rad)}
+.note{color:var(--mut);font-size:14px;margin:10px 0 0}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{font:600 15px Onest,sans-serif;border:0;border-radius:10px;padding:10px 14px;min-height:44px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--rad);color:#fff}
+.start{margin-top:22px;display:grid;gap:14px}
+.res{list-style:none;padding:0;margin:14px 0;display:grid;gap:6px}
+.res li{display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0;flex-wrap:wrap}
+.tag{font-weight:600}.tag.y{color:var(--ok)}.tag.n{color:var(--acc)}
+[hidden]{display:none!important}
+@media(max-width:600px){.radio{grid-template-columns:1fr;padding:16px;gap:14px}.grille{min-height:90px}.opts{grid-template-columns:1fr}.fb dl{grid-template-columns:1fr}.fb dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Вгадай жанр</h1><p>Послухайте фрагмент і визначте жанр. 10 раундів, по 10 очок за правильну відповідь.</p></div>
+    <div class="seg" role="group" aria-label="Режим гри">
+      <button id="mReal" aria-pressed="true">Справжні треки</button>
+      <button id="mSynth" aria-pressed="false">Синтезовані зразки</button>
+    </div>
+  </div>
+
+  <div class="radio" id="radio">
+    <div class="grille"><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="panel">
+      <div class="dial" aria-hidden="true"><div class="ticks"></div><div class="nums"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div><div class="needle" id="needle"></div></div>
+      <div class="row">
+        <button class="play" id="play" aria-label="Слухати"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>
+        <div class="status"><b id="stTitle">Станція 1 з 10</b><span id="stSub">Натисніть кнопку, щоб послухати</span></div>
+      </div>
+      <div class="chips"><span class="chip" id="cScore">Очки: 0</span><span class="chip" id="cStreak">Серія: 0</span><span class="chip" id="cRound">Раунд 1/10</span></div>
+    </div>
+  </div>
+
+  <section id="game">
+    <div class="q"><h2>Який це жанр?</h2><button class="btn" id="hint">Підказка: темп (−5 очок)</button></div>
+    <p class="note" id="hintText" hidden></p>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb" hidden></div>
+  </section>
+
+  <section id="final" hidden>
+    <div class="fb">
+      <div class="verdict" id="finScore"></div>
+      <p id="finText"></p>
+      <ul class="res" id="finList"></ul>
+      <div class="row"><button class="btn fill" id="again">Грати ще раз</button><span class="note" id="best"></span></div>
+    </div>
+  </section>
+
+  <p class="note" id="modeNote"></p>
+  <div id="ytwrap" aria-hidden="true" style="position:fixed;left:-10000px;top:0;width:320px;height:180px;overflow:hidden"><div id="yt"></div></div>
+</div>
+<script>
+{
+const G=[
+ {n:'Поп',f:['синтезатори, драм-машина, гітара, усе чисто зведене в студії','середній, 100–130 уд./хв','куплет — приспів — бридж, 3–4 хв','у центрі, мелодія легко запам’ятовується']},
+ {n:'Рок',f:['електрогітари, бас, живі барабани','від середнього до швидкого','куплет — приспів, гітарні рифи й соло','виразний, часто з напругою; виконує гурт']},
+ {n:'Електронна й танцювальна',f:['синтезатори, драм-машини, семпли','рівний, 120–140 уд./хв','наростання напруги, «дроп», повтори петель','короткі фрази або нема']},
+ {n:'Хіп-хоп і R&B',f:['біт драм-машини, бас, семпли','хіп-хоп 80–100 уд./хв','куплети-речитативи й приспів','у хіп-хопі реп, у R&B мелодійний емоційний спів']},
+ {n:'Джаз і блюз',f:['фортепіано, саксофон, труба, контрабас, гітара','різний, свінговий ритм','джаз — тема й імпровізації; блюз — 12-тактова схема','необов’язковий, багато інструментальних творів']},
+ {n:'Класична музика',f:['оркестр, камерний ансамбль, фортепіано, хор','змінюється всередині твору','великі форми (симфонія, соната, концерт, опера), записана нотами','здебільшого нема, в опері й хорі академічний спів']},
+ {n:'Кантрі та фолк',f:['акустична гітара, банджо, скрипка, народні інструменти','середній','куплетна, пісня-розповідь','простий, близький до розмовного']},
+ {n:'Легка музика (lounge, chill-out)',f:['м’які синтезатори, електропіано, приглушені ударні','повільний, 80–100 уд./хв','без різких контрастів, звук як фон','тихий, часто без нього']},
+ {n:'Регіональні та етнічні',f:['сучасний склад плюс національні (латиноамериканська перкусія, сопілка)','залежить від традиції','сучасна пісня з народними мотивами','національна мова й манера співу']},
+ {n:'Ретро й диско',f:['бас, фанкова гітара, струнні, духові','110–130 уд./хв','рівний бочковий ритм «на кожну чверть», танцювальні приспіви','яскравий, часто фальцет або хор']}];
+const FL=['Інструменти','Темп','Структура','Вокал'];
+const T=[
+ [0,'Michael Jackson','Billie Jean','5ChkMS8OtdzJeqyybCc9R5','Zi_XLOBDo_Y'],[0,'Dua Lipa','Levitating','41z2bSbbtJ9wiIee4RXdi5','TUVcZfQe-Kw'],[0,'Jerry Heil і Святослав Вакарчук','Дві весни','1LqZGmuthue7GOtBp6hEmQ','QyhHNja_mww'],
+ [1,'Queen','Bohemian Rhapsody','6l8GvAyoUZwWDgF1e4822w','fJ9rUzIMcZQ'],[1,'Nirvana','Smells Like Teen Spirit','5ghIJDpPoe3CfHMGu71E6T','hTWKbfoikeg'],[1,'Океан Ельзи','Без бою','2dSe2ijyr3sa43dkpxqFu0','rF_fpnwVh_Q'],
+ [2,'Daft Punk','One More Time','0DiWol3AO6WpXZgp0goxAV','FGBhQbmPwH8'],[2,'Avicii','Levels','6dfXwa0dI1sBm4CIePuOYM','_ovdm2yX4MA'],[2,'TVORCHI','Bonfire','5qNunrAGN1f8ryYmg8hdnM','SbiAEhFpfuA'],
+ [3,'Eminem','Lose Yourself','7MJQ9Nfxzh8LPZ9e9u68Fq','_Yhyp-_hX2s'],[3,'Alicia Keys','Fallin’','3unsLiH5FXmaDWtT5Imolu','Urdlvw0SSEc'],[3,'alyona alyona','Пушка','78LuoFMTFT8u0IUJV8GhUW','7sYUZEPIb2E'],
+ [4,'Louis Armstrong','What a Wonderful World','29U7stRjqHU6rMiS8BfaI9','VqhCQZaH4Vs'],[4,'The Dave Brubeck Quartet','Take Five','5UbLKRX1qVROlwDFOooEvG','ryA6eHZNnXY'],[4,'B.B. King','The Thrill Is Gone','4NQfrmGs9iQXVQI9IpRhjM','SgXSomPE_FY'],
+ [5,'Людвіг ван Бетховен','Симфонія № 5, I частина','6cUCckpdlqHJ5Ascf2uH2A','RKcAAA1O2sc'],[5,'Антоніо Вівальді','«Пори року»: «Весна», Allegro','2eRf53kjL4b6wM52okILFf','UZ_XypUfjfI'],[5,'Мирослав Скорик','Мелодія','4ardRW8M2tfhjH6H6rbUCm','KXShyPTz6mg'],
+ [6,'Johnny Cash','Ring of Fire','5rDkA2TFOImbiVenmnE9r4','5WyLhwYFgmk'],[6,'Dolly Parton','Jolene','2SpEHTbUuebeLkgs9QB7Ue','Ixrje2rXLMA'],[6,'ДахаБраха','Vesna','7jxlRwfBg5euhDpeT8egVd','AObDpJ6xQMk'],
+ [7,'Moby','Porcelain','5fJAYWoFgXm26HLNViFiUh','IJWlBfo5Oj0'],[7,'Bonobo','Kiara','7sqii6BhIDpJChYpU3WjwS','L-kyRh7N-kE'],[7,'Air','La femme d’argent','6tEaLXZlN8b71vWV1SSsRf','YUX8fUrKRNU'],
+ [8,'Bob Marley & The Wailers','Is This Love','6JRLFiX9NJSoRRKxowlBYr','69RdQFDuYPI'],[8,'Luis Fonsi feat. Daddy Yankee','Despacito','6habFhsOp2NvshLv26DqMb','kJQP7kiw5Fk'],[8,'Go_A','Шум','7mEDVrAHDnQJStDo8jKJJm','U7-dxzp6Jvs'],
+ [9,'Bee Gees','Stayin’ Alive','4UDmDIqJIbrW0hMBQMFOsM','fNFzfwLM72c'],[9,'ABBA','Dancing Queen','0GjEhVFGZW8afUYGChu3Rr','xFrGuyw1V8s'],[9,'Gloria Gaynor','I Will Survive','7rIovIsXE6kMn629b7kDig','TszOGKfugXk']];
+const NEAR={0:9,9:0,3:0,4:5,5:4,6:8,8:6,2:7,7:2,1:0};
+const yt=id=>'https://www.youtube.com/watch?v='+id;
+const sp=id=>'https://open.spotify.com/track/'+id;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const mulb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+/* ---------- синтезатор ---------- */
+let AC=null,stopT=0,YP=null,ytReady=false,ytOn=false,tried=new Set();
+window.onYouTubeIframeAPIReady=()=>{YP=new YT.Player('yt',{width:320,height:180,playerVars:{playsinline:1,controls:0,disablekb:1,rel:0},events:{onReady:()=>{ytReady=true;if(mode=='real')$('stSub').textContent='Натисніть кнопку, щоб послухати 30 секунд'},onStateChange:e=>{if(e.data==1){ytOn=true;$('radio').classList.add('on');setIco(true)}else if(e.data==0||e.data==2){ytOn=false;$('radio').classList.remove('on');setIco(false)}},onError:ytErr}})};
+function ytErr(){const R=rounds[i];if(!R||answered)return;tried.add(R.tr[4]);const alt=T.filter(t=>t[0]==R.g&&!tried.has(t[4]));if(alt.length){R.tr=alt[0];R.start=startFor(R);$('stSub').textContent='Це відео не відтворюється тут, вмикаю інший трек цього жанру';playYT(R)}else{ytOn=false;setIco(false);$('radio').classList.remove('on');$('stSub').innerHTML='Відео цього жанру не відтворюються тут. <a style="color:#fff" href="'+yt(R.tr[4])+'" target="_blank" rel="noopener">Відкрити на YouTube</a>'}}
+const startFor=R=>R.g==5?Math.random()*20|0:30+(Math.random()*40|0);
+function playYT(R){YP.loadVideoById({videoId:R.tr[4],startSeconds:R.start,endSeconds:R.start+30})}
+(()=>{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{$('stSub').textContent='Не вдалося завантажити плеєр YouTube. Перевірте інтернет або оберіть синтезовані зразки'};document.head.appendChild(s)})();
+function stopSound(){clearTimeout(stopT);try{YP&&YP.stopVideo&&YP.stopVideo()}catch(e){}ytOn=false;if(AC){try{AC.close()}catch(e){}AC=null}$('radio').classList.remove('on');setIco(false)}
+const CH={M:[0,4,7],m:[0,3,7],M7:[0,4,7,11],m7:[0,3,7,10],'7':[0,4,7,10],'5':[0,7,12]};
+const SC={maj:[0,2,4,7,9],min:[0,3,5,7,10],harm:[0,2,3,5,7,8,11],phr:[0,1,4,5,7,8,10]};
+const P=[
+ {bpm:112,prog:[[0,'M'],[7,'M'],[9,'m'],[5,'M']],mel:['maj',.5,'triangle',.09]},
+ {bpm:132,prog:[[0,'5'],[10,'5'],[5,'5'],[0,'5']]},
+ {bpm:126,prog:[[0,'m'],[8,'M'],[3,'M'],[10,'M']]},
+ {bpm:88,sw16:.14,prog:[[0,'m7'],[5,'m7'],[8,'M7'],[7,'m7']]},
+ {bpm:150,sw8:.66,prog:[[2,'m7'],[7,'7'],[0,'M7'],[0,'M7']]},
+ {bpm:92,prog:[[0,'m'],[5,'m'],[7,'M'],[0,'m']],mel:['harm',.7,'sawtooth',.05,1]},
+ {bpm:106,prog:[[0,'M'],[5,'M'],[7,'M'],[0,'M']],mel:['maj',.35,'sawtooth',.04,1]},
+ {bpm:84,prog:[[0,'M7'],[5,'M7'],[9,'m7'],[4,'m7']],mel:['maj',.22,'sine',.08]},
+ {bpm:96,prog:[[0,'m'],[8,'M'],[3,'M'],[10,'M']],mel:['phr',.55,'sine',.11,1]},
+ {bpm:118,prog:[[0,'m7'],[5,'m7'],[0,'m7'],[5,'m7']]}];
+function playSynth(g,seed){
+ stopSound();
+ const R=mulb(seed),C=new (window.AudioContext||window.webkitAudioContext)();AC=C;
+ const out=C.createDynamicsCompressor();out.connect(C.destination);const M=C.createGain();M.gain.value=.55;M.connect(out);
+ const nb=C.createBuffer(1,C.sampleRate,C.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ const dist=C.createWaveShaper(),cv=new Float32Array(512);for(let i=0;i<512;i++){const x=i/256-1;cv[i]=Math.tanh(x*12)}dist.curve=cv;const dg=C.createGain();dg.gain.value=.22;dist.connect(dg).connect(M);
+ const hz=n=>440*2**((n-69)/12);
+ const env=(g,t,v,a,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
+ function note(t,n,d,o={}){const os=C.createOscillator(),f=C.createBiquadFilter(),g=C.createGain();os.type=o.type||'sine';os.frequency.value=hz(n);if(o.det)os.detune.value=o.det;
+  f.type='lowpass';f.frequency.value=o.f||8000;if(o.vib){const l=C.createOscillator(),lg=C.createGain();l.frequency.value=5.5;lg.gain.value=hz(n)*.012;l.connect(lg).connect(os.frequency);l.start(t);l.stop(t+d+.5)}
+  os.connect(f).connect(g).connect(o.to||M);env(g,t,o.v||.1,o.a||.005,d);os.start(t);os.stop(t+d+.6)}
+ function noise(t,v,d,type,fr,q){const s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();s.buffer=nb;f.type=type;f.frequency.value=fr;if(q)f.Q.value=q;s.connect(f).connect(g).connect(M);env(g,t,v,.002,d);s.start(t,Math.random()*.5);s.stop(t+d+.1)}
+ const kick=(t,v=1)=>{const o=C.createOscillator(),g=C.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);o.connect(g).connect(M);env(g,t,v*.9,.002,.38);o.start(t);o.stop(t+.5)};
+ const snare=(t,v=.6)=>{noise(t,v*.7,.17,'bandpass',1900,.7);note(t,54,.08,{type:'triangle',v:v*.35})};
+ const hat=(t,v=.15,d=.04)=>noise(t,v,d,'highpass',7500);
+ const clap=(t,v=.5)=>{for(let i=0;i<3;i++)noise(t+i*.011,v*.6,i<2?.02:.13,'bandpass',1300,1.2)};
+ const ride=(t,v=.08)=>noise(t,v,.32,'bandpass',6500,.8);
+ const pl=P[g],st=60/(pl.bpm*(.97+R()*.06))/4,K=48+(R()*7|0),t0=C.currentTime+.08,BARS=8;
+ let mot=null;if(pl.mel){const sc=SC[pl.mel[0]];mot=[];let ix=2;for(let k=0;k<32;k++){if(k%2==0&&R()<pl.mel[1]||k==0){ix=Math.max(0,Math.min(sc.length*2-1,ix+((R()*5|0)-2)));mot[k]=K+12+sc[ix%sc.length]+12*(ix/sc.length|0)}}}
+ for(let b=0;b<BARS;b++){const [ro,q]=pl.prog[b%pl.prog.length],[nro]=pl.prog[(b+1)%pl.prog.length],r=K+ro,c=CH[q].map(x=>r+x);
+  for(let s=0;s<16;s++){let t=t0+(b*16+s)*st;if(pl.sw16&&s%2)t+=st*pl.sw16;if(pl.sw8&&s%4==2)t+=st*pl.sw8;
+   if(mot&&mot[(b%2)*16+s]){let k=(b%2)*16+s+1,len=1;while(k<32&&!mot[k]){len++;k++}const m=pl.mel;note(t,mot[(b%2)*16+s],st*len*.95,{type:m[2],v:m[3],vib:m[4],a:m[4]?.04:.01,f:m[2]=='sawtooth'?2600:6000})}
+   switch(g){
+   case 0:if(s==0||s==7||(s==10&&b%2))kick(t);if(s==4||s==12){snare(t,.45);clap(t,.35)}if(s%2==0)hat(t,.1);if(s%2==0)note(t,r-12,st*1.7,{type:'sawtooth',v:.14,f:520});if([0,3,6,10,12].includes(s))c.forEach(n=>note(t,n+12,st*1.4,{type:'square',v:.025,f:2200}));break;
+   case 1:if(s==0||s==8||s==10||(b%2&&s==3))kick(t);if(s==4||s==12)snare(t,.85);if(s%2==0)hat(t,.14);if(s==0&&b%4==0)noise(t,.25,1.2,'highpass',5000);
+     if(s%2==0)c.forEach(n=>note(t,n,s==0?st*3.6:st*.8,{type:'sawtooth',v:.3,f:3000,to:dist}));if(s%2==0)note(t,r-12,st*1.8,{type:'sawtooth',v:.16,f:700});break;
+   case 2:if(s%4==0)kick(t);if(s==4||s==12)clap(t,.5);if(s%4==2){hat(t,.2,.14);note(t,r-12,st*1.6,{type:'sawtooth',v:.2,f:900});c.forEach(n=>{[-14,0,14].forEach(d=>note(t,n+12,st*1.6,{type:'sawtooth',v:.022,det:d,f:900+b*450}))})}else hat(t,.05);break;
+   case 3:if(s==0||s==10||(b%2&&s==7))kick(t,.95);if(s==4||s==12)snare(t,.7);if(s%2==0)hat(t,s%4?.06:.11);if(s==0||s==10)note(t,r-12,st*5,{v:.5});if(s==0)c.forEach(n=>{note(t,n+12,st*14,{v:.04,a:.02});note(t,n+12,st*14,{type:'triangle',v:.02,a:.02,f:1500})});break;
+   case 4:if([0,4,6,8,12,14].includes(s))ride(t,s%4?.06:.09);if(s==4||s==12)noise(t,.06,.2,'bandpass',3000,.5);if(s%4==0){const w=[r,r+(q=='m7'?3:4),r+7,(K+nro)-1][s/4];note(t,w-24,st*3.6,{type:'triangle',v:.45,f:900})}
+     if(s==6||s==14)c.forEach(n=>{note(t,n+12,st*1.5,{type:'triangle',v:.04});note(t,n+12,st*1.5,{v:.035})});break;
+   case 5:if(s==0)[r-12,...c].forEach(n=>[-6,6].forEach(d=>note(t,n,st*16,{type:'sawtooth',v:.022,a:.3,det:d,f:1300})));if(s%2==0)note(t,c[(s/2)%c.length]+12,st*1.8,{type:'triangle',v:.045});if(s==0||s==8)note(t,r-12,st*7,{type:'triangle',v:.25,a:.05,f:800});break;
+   case 6:if(s==0)note(t,r-12,st*3,{type:'triangle',v:.4});if(s==8)note(t,r-5,st*3,{type:'triangle',v:.4});if(s==4||s==12)snare(t,.22);if(s%2==0)hat(t,.05);
+     if([0,4,8,12,14].includes(s))c.forEach((n,i)=>note(t+i*.012,n+12,.35,{type:'sawtooth',v:.035,f:2400}));note(t,c[s%3]+24,.12,{type:'square',v:.018,f:4000});break;
+   case 7:if(s==0||s==10)kick(t,.55);if(s==12)noise(t,.15,.05,'bandpass',2500,2);if(s%4==2)hat(t,.04);if(s==0||s==10)note(t,r-12,st*5,{v:.35});if(s==0)c.forEach(n=>{note(t,n+12,st*15,{v:.05,a:.05});note(t,n+24,st*8,{type:'triangle',v:.01,a:.05,f:1800})});break;
+   case 8:if(s%4==0)kick(t);if([3,6,11,14].includes(s))snare(t,.42);if(s%2==0)hat(t,.07);if([0,3,6,8,11,14].includes(s))note(t,r-12,st*1.5,{type:'sawtooth',v:.17,f:600});if([2,10,13].includes(s))note(t,s==13?67:62,.12,{v:.18});if(s==0||s==8)c.forEach(n=>note(t,n+12,st*1.2,{type:'square',v:.02,f:1800}));break;
+   case 9:if(s%4==0)kick(t);if(s==4||s==12){snare(t,.5);clap(t,.3)}if(s%4==2)hat(t,.18,.15);else hat(t,.05);if(s%2==0)note(t,s%4?r:r-12,st*.9,{type:'sawtooth',v:.16,f:1300});if(s%2)note(t,c[(s>>1)%c.length]+12,.05,{type:'square',v:.02,f:3200});if(s==0)c.forEach(n=>note(t,n+12,st*14,{type:'sawtooth',v:.015,a:.15,f:2500}));break;}
+  }}
+ $('radio').classList.add('on');setIco(true);stopT=setTimeout(stopSound,(BARS*16*st+.8)*1000);
+}
+
+/* ---------- гра ---------- */
+let mode='real',rounds=[],i=0,score=0,streak=0,answered=false,hintUsed=false,log=[];
+function setIco(on){$('playIco').innerHTML=on?'<rect x="6" y="5" width="4" height="14" fill="currentColor"/><rect x="14" y="5" width="4" height="14" fill="currentColor"/>':'<path d="M7 4l13 8-13 8z" fill="currentColor"/>';$('play').setAttribute('aria-label',on?'Зупинити':'Слухати')}
+function newGame(){stopSound();const gs=shuf([0,1,2,3,4,5,6,7,8,9]);
+ rounds=gs.map(g=>{const tr=shuf(T.filter(t=>t[0]==g))[0];const o=new Set([g]);if(Math.random()<.7)o.add(NEAR[g]);while(o.size<4)o.add(Math.random()*10|0);return{g,tr,seed:Math.random()*1e9|0,opts:shuf([...o])}});rounds.forEach(R=>R.start=startFor(R));
+ i=0;score=0;streak=0;log=[];$('final').hidden=true;$('game').hidden=false;showRound()}
+function chips(){$('cScore').textContent='Очки: '+score;$('cStreak').textContent='Серія: '+streak;$('cRound').textContent='Раунд '+Math.min(i+1,10)+'/10'}
+function showRound(){const R=rounds[i];answered=false;hintUsed=false;tried=new Set();stopSound();
+ $('needle').style.left=(8+Math.random()*84)+'%';
+ $('stTitle').textContent='Станція '+(i+1)+' з 10';
+ $('stSub').textContent=mode=='real'?(ytReady?'Натисніть кнопку, щоб послухати 30 секунд':'Плеєр YouTube завантажується…'):'Зразок звучить просто тут, приблизно 15 секунд';
+ $('opts').innerHTML=R.opts.map(g=>'<button class="opt" data-g="'+g+'">'+esc(G[g].n)+'</button>').join('');
+ $('fb').hidden=true;$('hintText').hidden=true;$('hint').disabled=false;chips()}
+function listen(){const R=rounds[i];if(!R)return;
+ if(mode=='synth'){if(AC){stopSound();return}try{playSynth(R.g,R.seed)}catch(e){$('stSub').textContent='Браузер не дозволив відтворити звук'}return}
+ if(!ytReady){$('stSub').textContent='Плеєр ще завантажується, спробуйте за секунду';return}
+ if(ytOn){YP.pauseVideo();return}playYT(R);$('stSub').textContent='Звучить фрагмент 30 секунд. Натисніть ще раз, щоб зупинити'}
+function answer(g){if(answered)return;answered=true;stopSound();const R=rounds[i],ok=g==R.g;
+ if(ok){score+=hintUsed?5:10;streak++}else streak=0;log.push({g:R.g,pick:g,ok,tr:R.tr});
+ document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const v=+b.dataset.g;if(v==R.g)b.classList.add('right');else if(v==g)b.classList.add('wrong')});
+ $('hint').disabled=true;chips();
+ const ex=T.filter(t=>t[0]==R.g);
+ const what=mode=='real'?'<p>Звучало: <b>'+esc(R.tr[1])+' — «'+esc(R.tr[2])+'»</b> (<a href="'+sp(R.tr[3])+'" target="_blank" rel="noopener">Spotify</a> · <a href="'+yt(R.tr[4])+'" target="_blank" rel="noopener">YouTube</a>)</p>'
+  :'<p>Цей зразок синтезовано за ознаками жанру. Справжні приклади: '+ex.map(t=>esc(t[1])+' — «'+esc(t[2])+'» (<a href="'+yt(t[4])+'" target="_blank" rel="noopener">YouTube</a>)').join('; ')+'.</p>';
+ $('fb').innerHTML='<div class="verdict" style="color:var('+(ok?'--ok':'--acc')+')">'+(ok?'Правильно! +'+(hintUsed?5:10):'Ні, це '+esc(G[R.g].n))+'</div>'+what+
+  '<dl>'+G[R.g].f.map((f,k)=>'<dt>'+FL[k]+'</dt><dd>'+esc(f)+'</dd>').join('')+'</dl>'+
+  (!ok?'<p class="note">Ви обрали «'+esc(G[g].n)+'». Його темп: '+esc(G[g].f[1])+'; інструменти: '+esc(G[g].f[0])+'.</p>':'')+
+  '<div class="row" style="margin-top:14px"><button class="btn fill" id="next">'+(i<9?'Наступна станція':'Підсумок')+'</button>'+'<button class="btn" id="replay">Послухати ще раз</button>'+'</div>';
+ $('fb').hidden=false;$('next').focus();$('next').onclick=next;$('replay').onclick=()=>{if(mode=='synth'){try{playSynth(R.g,R.seed)}catch(e){}}else if(ytReady){if(ytOn)YP.pauseVideo();else playYT(R)}}}
+function next(){stopSound();i++;if(i<10)showRound();else finish()}
+function finish(){chips();$('game').hidden=true;$('final').hidden=false;const right=log.filter(l=>l.ok).length;
+ $('finScore').textContent=score+' очок · '+right+' з 10';
+ const miss=log.filter(l=>!l.ok).map(l=>G[l.g].n);
+ $('finText').textContent=miss.length?'Варто ще послухати: '+miss.join(', ')+'. Порівняйте їх у навчальній таблиці.':'Усі жанри впізнано. Спробуйте інший режим.';
+ $('finList').innerHTML=log.map(l=>'<li><span>'+(mode=='real'?esc(l.tr[1])+' — «'+esc(l.tr[2])+'»':'Зразок: '+esc(G[l.g].n))+'</span><span class="tag '+(l.ok?'y':'n')+'">'+(l.ok?'вірно':'ваша відповідь: '+esc(G[l.pick].n))+'</span></li>').join('');
+ let best=0;try{best=+localStorage.getItem('gg-best-'+mode)||0;if(score>best){localStorage.setItem('gg-best-'+mode,score);best=score}}catch(e){}
+ $('best').textContent='Рекорд у цьому режимі: '+Math.max(best,score)}
+function setMode(m){mode=m;$('mReal').setAttribute('aria-pressed',m=='real');$('mSynth').setAttribute('aria-pressed',m=='synth');try{localStorage.setItem('gg-mode',m)}catch(e){}
+ $('modeNote').textContent=m=='real'?'Треки з навчальної таблиці грають через прихований плеєр YouTube, по 30 секунд з випадкового місця, і назву видно лише після відповіді. Якщо якесь відео не відтворюється, гра підставить інший трек того самого жанру.':'Зразки синтезуються в браузері за ознаками жанрів (темп, ритм, інструменти). Вони спрощені й без вокалу, зате назви не видно і все грає на сторінці.';
+ newGame()}
+$('play').onclick=listen;
+$('opts').onclick=e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.g)};
+$('hint').onclick=()=>{if(answered||hintUsed)return;hintUsed=true;$('hint').disabled=true;$('hintText').hidden=false;$('hintText').textContent='Темп цього жанру: '+G[rounds[i].g].f[1]+'. Правильна відповідь тепер дасть 5 очок.'};
+$('again').onclick=newGame;
+$('mReal').onclick=()=>setMode('real');$('mSynth').onclick=()=>setMode('synth');
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(/^[1-4]$/.test(e.key)&&!answered){const b=document.querySelectorAll('.opt')[e.key-1];if(b)answer(+b.dataset.g)}});
+let m0='real';try{m0=localStorage.getItem('gg-mode')||'real'}catch(e){}
+setMode(m0);
+}
+</script>
+</body>
+</html>
