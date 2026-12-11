@@ -57,6 +57,9 @@ h1{font-size:clamp(26px,4.4vw,40px)}h2{font-size:clamp(20px,3vw,26px)}
 .fb dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:14px 0}
 .fb dt{color:var(--mut)}.fb dd{margin:0}
 .fb a{color:var(--rad)}
+.ex::before{content:'▶';font-size:13px}.ex[data-on=true]::before{content:'■'}
+.step{padding:12px 0;border-top:1px solid var(--line)}.step:first-of-type{border-top:0}.step p{margin:0 0 10px}
+.cmp{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}.cmp th,.cmp td{text-align:left;vertical-align:top;padding:8px 10px;border-top:1px solid var(--line)}.cmp thead th{font-weight:600;border-top:0}@media(max-width:600px){.cmp{font-size:13px}.cmp th,.cmp td{padding:6px 4px}}.cmp tbody th{color:var(--mut);font-weight:400;white-space:nowrap}
 .note{color:var(--mut);font-size:14px;margin:10px 0 0}
 .seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
 .seg button{font:600 15px Onest,sans-serif;border:0;border-radius:10px;padding:10px 14px;min-height:44px;background:transparent;color:var(--ink);cursor:pointer}
@@ -72,7 +75,7 @@ h1{font-size:clamp(26px,4.4vw,40px)}h2{font-size:clamp(20px,3vw,26px)}
 <body>
 <div class="wrap">
   <div class="top">
-    <div><h1>Вгадай жанр</h1><p>Послухайте фрагмент і визначте жанр. 10 раундів, по 10 очок за правильну відповідь.</p></div>
+    <div><h1>Вгадай жанр</h1><p>Послухай фрагмент і визнач жанр. 10 раундів, по 10 очок за правильну відповідь.</p></div>
     <div class="seg" role="group" aria-label="Режим гри">
       <button id="mReal" aria-pressed="true">Справжні треки</button>
       <button id="mSynth" aria-pressed="false">Синтезовані зразки</button>
@@ -85,7 +88,7 @@ h1{font-size:clamp(26px,4.4vw,40px)}h2{font-size:clamp(20px,3vw,26px)}
       <div class="dial" aria-hidden="true"><div class="ticks"></div><div class="nums"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div><div class="needle" id="needle"></div></div>
       <div class="row">
         <button class="play" id="play" aria-label="Слухати"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>
-        <div class="status"><b id="stTitle">Станція 1 з 10</b><span id="stSub">Натисніть кнопку, щоб послухати</span></div>
+        <div class="status"><b id="stTitle">Станція 1 з 10</b><span id="stSub">Натисни кнопку, щоб послухати</span></div>
       </div>
       <div class="chips"><span class="chip" id="cScore">Очки: 0</span><span class="chip" id="cStreak">Серія: 0</span><span class="chip" id="cRound">Раунд 1/10</span></div>
     </div>
@@ -136,6 +139,53 @@ const T=[
  [8,'Bob Marley & The Wailers','Is This Love','6JRLFiX9NJSoRRKxowlBYr','69RdQFDuYPI'],[8,'Luis Fonsi feat. Daddy Yankee','Despacito','6habFhsOp2NvshLv26DqMb','kJQP7kiw5Fk'],[8,'Go_A','Шум','7mEDVrAHDnQJStDo8jKJJm','U7-dxzp6Jvs'],
  [9,'Bee Gees','Stayin’ Alive','4UDmDIqJIbrW0hMBQMFOsM','fNFzfwLM72c'],[9,'ABBA','Dancing Queen','0GjEhVFGZW8afUYGChu3Rr','xFrGuyw1V8s'],[9,'Gloria Gaynor','I Will Survive','7rIovIsXE6kMn629b7kDig','TszOGKfugXk']];
 const NEAR={0:9,9:0,3:0,4:5,5:4,6:8,8:6,2:7,7:2,1:0};
+const DIFF={
+'0-1':'У року головне — електрогітари й живі барабани, гітарні рифи та соло, звук «шорсткий», грає гурт. Поп звучить гладко й студійно: синтезатори, драм-машина, а все побудовано навколо голосу й приспіву, який легко підспівати.',
+'0-2':'В електронній музиці головне — біт і звук синтезаторів: напруга росте до «дропу», петлі повторюються, вокалу мало. У попі в центрі пісня: куплет, приспів і вокальна мелодія, а біт її лише супроводжує.',
+'0-3':'У хіп-хопі куплети читають речитативом, а не співають, темп повільніший (80–100 уд./хв), біт важкий і басовитий. У попі мелодійний спів і легший, швидший ритм. R&B ближчий до попу, але повільніший і з багатими вокальними прикрасами.',
+'0-4':'Джаз і блюз грають живі інструменти: фортепіано, саксофон, труба, контрабас, гітара; ритм «розгойдується» (свінг), багато імпровізації. Поп зроблений у студії із синтезаторами й драм-машиною, ритм рівний, а пісня точно повторює куплет і приспів.',
+'0-5':'Класичну музику грає оркестр чи фортепіано без барабанної установки, а темп і гучність змінюються всередині твору. Поп — коротка пісня з вокалом, сталим битом і приспівом, що повторюється.',
+'0-6':'У кантрі та фолку звучать акустична гітара, банджо, скрипка, а пісня — це розповідь простим, майже розмовним голосом. Поп більше спирається на синтезатори й студійну обробку, а приспів роблять якомога чіпкішим.',
+'0-7':'Легка музика тиха й фонова: повільний темп, м’які синтезатори, часто без вокалу та яскравого приспіву. Поп, навпаки, хоче, щоб ти запам’ятав мелодію: він гучніший, енергійніший, з вокалом у центрі.',
+'0-8':'У регіональних жанрах чути національний колорит: латиноамериканську перкусію, народні інструменти, особливий ритм (як у реггі чи реґетоні) і манеру співу. Поп нейтральніший: стандартні синтезатори й біт без прив’язки до традиції.',
+'0-9':'Диско — «батько» сучасного попу, тому вони схожі. Диско впізнаєш за рівною бочкою на кожну долю, «стрибучим» октавним басом, фанковою гітарою та живими струнними й духовими. Поп сучасніший за звуком: синтезатори й драм-машина, ритм різноманітніший.',
+'1-2':'Рок грають живі музиканти на гітарах і барабанах, у ньому рифи й соло. Електронна музика зроблена на синтезаторах і драм-машинах, ритм механічно рівний, а замість гітарного соло — наростання й «дроп».',
+'1-3':'У хіп-хопі немає «стіни» гітар: в основі біт драм-машини й бас, а вокал — речитатив. Рок тримається на електрогітарах і живих барабанах, а вокал співає, часто з напругою.',
+'1-4':'Рок виріс із блюзу, тому вони родичі. Блюз повільніший і м’якший, тримається 12-тактової схеми, гітара «плаче» окремими нотами, ритм часто свінгує. Рок гучніший і щільніший: перевантажені гітари, потужні барабани, рифи акордами. Джаз ще далі від року: духові, фортепіано, контрабас і імпровізація.',
+'1-5':'Класична музика — це оркестр або фортепіано без ударної установки й електрогітар, темп і гучність змінюються всередині твору. Рок тримається на сталому біті барабанів і гітарних рифах.',
+'1-6':'Кантрі та фолк акустичні: акустична гітара, банджо, скрипка, спокійніший ритм і пісня-розповідь. Рок електричний і гучний: перевантажені гітари, сильні барабани, напруга у вокалі.',
+'1-7':'Легка музика тиха й рівна: м’які синтезатори, приглушені ударні, без різких контрастів. Рок — це гучні електрогітари, сильні барабани й напружений вокал.',
+'1-8':'У регіональних жанрах головне — ритм і колорит традиції: реггі наголошує слабкі долі, латина має свою перкусію, звучать народні інструменти. Рок — це гітарні рифи й рівний бек-біт із сильними 2-ю і 4-ю долями.',
+'1-9':'Диско танцювальне: рівна бочка на кожну долю, фанкова гітара коротко «чіркає», є струнні й духові. У року гітари ведуть рифи акордами, а барабани грають бек-біт без диско-«качання».',
+'2-3':'Обидва жанри зроблені на драм-машинах, але хіп-хоп повільніший (80–100 уд./хв), з «ламаним» битом і речитативом. Танцювальна електроніка швидша (120–140), бочка рівно б’є кожну долю, вокалу мало, головне — наростання й «дроп».',
+'2-4':'Електроніку створюють на синтезаторах і драм-машинах, ритм рівний і повторюваний. Джаз і блюз — це живі інструменти, свінг та імпровізація, тож кожне виконання звучить трохи інакше.',
+'2-5':'Електроніка — синтезатори, рівний біт і петлі, що повторюються. Класика — живий оркестр без бочки, з розвитком теми, змінами темпу й гучності.',
+'2-6':'Кантрі та фолк — акустичні інструменти й пісня-розповідь у середньому темпі. Електроніка — синтезатори, рівна бочка, петлі й «дроп», вокалу мало.',
+'2-7':'Легка музика й електроніка мають ті самі синтезатори, але chill-out повільний (80–100 уд./хв) і спокійний, без «дропів», ударні приглушені. Танцювальна електроніка енергійна: гучна рівна бочка, наростання напруги й вибух у «дропі».',
+'2-8':'У регіональних жанрах навіть сучасний біт поєднано з народним: перкусія, сопілка, національна манера співу. В електроніці все синтезоване й без прив’язки до традиції.',
+'2-9':'Диско — предок house, тому ритм схожий: бочка на кожну долю. Але в диско грають живі бас, фанкова гітара, струнні й духові, і є яскравий вокал із приспівом. В електроніці все синтезоване, вокал короткий або його нема, будова — наростання й «дроп».',
+'3-4':'R&B і блюз мають спільне коріння, і там, і там емоційний вокал. Але блюз грають живі гітара, фортепіано й бас, часто за 12-тактовою схемою зі свінгом. Хіп-хоп і R&B спираються на біт драм-машини й семпли, а в хіп-хопі замість співу речитатив.',
+'3-5':'Класика — живий оркестр без ударної установки, з великими формами й змінами темпу. Хіп-хоп — рівний біт драм-машини, бас і речитатив.',
+'3-6':'Кантрі та фолк — акустична гітара, банджо, скрипка й проста пісня-розповідь. У хіп-хопі історію теж розповідають, але речитативом поверх біта драм-машини.',
+'3-7':'Обидва жанри повільні й мають м’які біти. Але в хіп-хопі біт виразний і важкий, а речитатив у центрі уваги. У легкій музиці ударні приглушені, вокал тихий або його немає: це звук для фону.',
+'3-8':'Реггі й реґетон теж мають біт, але свій: реггі наголошує слабкі долі, реґетон має ритм «дембоу», звучить латиноамериканська перкусія й мова. Хіп-хоп — рівний біт 80–100 уд./хв із речитативом.',
+'3-9':'Диско швидше (110–130 уд./хв), бочка рівно б’є кожну долю, звучать струнні, духові й фанкова гітара, вокал співочий. Хіп-хоп повільніший, біт «ламаний», вокал — речитатив.',
+'4-5':'І джаз, і класика — живі акустичні інструменти. Але класику виконують точно за нотами, і оркестр змінює темп і гучність разом. У джазі ритм свінгує, контрабас і барабани тримають пульс, а музиканти імпровізують по черзі.',
+'4-6':'Блюз і кантрі — сусіди: прості пісні під гітару. Але блюз тримається 12-тактової схеми, гітара «плаче» нотами, ритм свінгує. У кантрі та фолку звучать банджо, скрипка й рівний «бум-чік» ритм, а пісня — розповідь.',
+'4-7':'Легка музика може мати джазові акорди й електропіано, але вона синтезована, рівна й фонова. Справжній джаз живий: свінг, імпровізація, соло саксофона чи фортепіано, музиканти «розмовляють» між собою.',
+'4-8':'Джаз і блюз — живий свінг, імпровізація, духові й фортепіано. У регіональних жанрах головне — ритм своєї традиції (реггі, латина, етно) і народні інструменти.',
+'4-9':'Диско взяло від джазу й фанку духові та живий бас, але ритм інший: у диско рівна бочка на кожну долю для танцю, у джазі — свінг і імпровізація без жорсткої бочки.',
+'5-6':'Фолк — пісня з вокалом під акустичні народні інструменти, куплети повторюються. Класика — оркестр чи фортепіано, здебільшого без вокалу, з великими формами й розвитком теми.',
+'5-7':'Легка музика спокійна, як і повільна класика, але в ній є сталий тихий біт, синтезатори й петлі, що повторюються. Класика — живий оркестр або фортепіано без ударної установки, з розвитком теми й змінами темпу.',
+'5-8':'Регіональні жанри — сучасна пісня з народними мотивами, біт і вокал рідною мовою. Класика — записаний нотами оркестровий чи фортепіанний твір без біта.',
+'5-9':'І в диско, і в класиці є струнні, але в диско вони лише прикраса над рівною танцювальною бочкою й басом. Класика не має ударної установки, а темп змінюється всередині твору.',
+'6-7':'Легка музика — синтезатори й електропіано, фонове звучання, вокалу мало. Кантрі та фолк — акустичні інструменти й пісня-розповідь, де слова важливі.',
+'6-8':'Фолк і етнічні жанри близькі: в обох народні інструменти. Але кантрі та фолк — спокійна акустична пісня-розповідь. Регіональні жанри (реггі, латина, етно-електроніка на кшталт Go_A) поєднують народне із сучасним бітом і продакшном.',
+'6-9':'Диско — рівна бочка, октавний бас, струнні й фальцет для танцполу. Кантрі та фолк — акустична гітара, банджо, скрипка й спокійна пісня-розповідь.',
+'7-8':'Легка музика нейтральна й фонова, без різких контрастів. Регіональні жанри мають яскравий колорит: свій ритм, народні інструменти, мову й манеру співу.',
+'7-9':'Легка музика повільна (80–100 уд./хв) і приглушена. Диско швидше (110–130), з гучною рівною бочкою, «стрибучим» басом і яскравим вокалом.',
+'8-9':'В обох є танцювальний ритм і перкусія. Диско — рівна бочка на кожну долю, октавний бас, струнні й фальцет. Регіональні жанри мають ритм своєї традиції (реггі з наголосом на слабкі долі, реґетон з «дембоу»), іншу мову й народні інструменти.'};
+const diff=(a,b)=>DIFF[Math.min(a,b)+'-'+Math.max(a,b)]||'Порівняй інструменти й темп у таблиці нижче.';
 const yt=id=>'https://www.youtube.com/watch?v='+id;
 const sp=id=>'https://open.spotify.com/track/'+id;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -145,11 +195,15 @@ const mulb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.
 
 /* ---------- синтезатор ---------- */
 let AC=null,stopT=0,YP=null,ytReady=false,ytOn=false,tried=new Set();
-window.onYouTubeIframeAPIReady=()=>{YP=new YT.Player('yt',{width:320,height:180,playerVars:{playsinline:1,controls:0,disablekb:1,rel:0},events:{onReady:()=>{ytReady=true;if(mode=='real')$('stSub').textContent='Натисніть кнопку, щоб послухати 30 секунд'},onStateChange:e=>{if(e.data==1){ytOn=true;$('radio').classList.add('on');setIco(true)}else if(e.data==0||e.data==2){ytOn=false;$('radio').classList.remove('on');setIco(false)}},onError:ytErr}})};
-function ytErr(){const R=rounds[i];if(!R||answered)return;tried.add(R.tr[4]);const alt=T.filter(t=>t[0]==R.g&&!tried.has(t[4]));if(alt.length){R.tr=alt[0];R.start=startFor(R);$('stSub').textContent='Це відео не відтворюється тут, вмикаю інший трек цього жанру';playYT(R)}else{ytOn=false;setIco(false);$('radio').classList.remove('on');$('stSub').innerHTML='Відео цього жанру не відтворюються тут. <a style="color:#fff" href="'+yt(R.tr[4])+'" target="_blank" rel="noopener">Відкрити на YouTube</a>'}}
+window.onYouTubeIframeAPIReady=()=>{YP=new YT.Player('yt',{width:320,height:180,playerVars:{playsinline:1,controls:0,disablekb:1,rel:0},events:{onReady:()=>{ytReady=true;if(mode=='real')$('stSub').textContent='Натисни кнопку, щоб послухати 30 секунд'},onStateChange:e=>{if(e.data==1){ytOn=true;$('radio').classList.add('on');setIco(true)}else if(e.data==0||e.data==2){ytOn=false;$('radio').classList.remove('on');setIco(false)}exUI()},onError:ytErr}})};
+function ytErr(){const R=rounds[i];if(answered){document.querySelectorAll('.ex').forEach(b=>{if(b.dataset.vid==curVid){const a=document.createElement('a');a.className='btn';a.href=yt(curVid);a.target='_blank';a.rel='noopener';a.textContent='Тут не грає, відкрити на YouTube';b.replaceWith(a)}});ytOn=false;return}if(!R)return;tried.add(R.tr[4]);const alt=T.filter(t=>t[0]==R.g&&!tried.has(t[4]));if(alt.length){R.tr=alt[0];R.start=startFor(R);$('stSub').textContent='Це відео не відтворюється тут, вмикаю інший трек цього жанру';playYT(R)}else{ytOn=false;setIco(false);$('radio').classList.remove('on');$('stSub').innerHTML='Відео цього жанру не відтворюються тут. <a style="color:#fff" href="'+yt(R.tr[4])+'" target="_blank" rel="noopener">Відкрити на YouTube</a>'}}
 const startFor=R=>R.g==5?Math.random()*20|0:30+(Math.random()*40|0);
-function playYT(R){YP.loadVideoById({videoId:R.tr[4],startSeconds:R.start,endSeconds:R.start+30})}
-(()=>{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{$('stSub').textContent='Не вдалося завантажити плеєр YouTube. Перевірте інтернет або оберіть синтезовані зразки'};document.head.appendChild(s)})();
+let curVid='';
+function playEx(v,s){curVid=v;YP.loadVideoById({videoId:v,startSeconds:s,endSeconds:s+30})}
+function playYT(R){playEx(R.tr[4],R.start)}
+function stopSynth(){clearTimeout(stopT);if(AC){try{AC.close()}catch(e){}AC=null}}
+function exUI(){document.querySelectorAll('.ex').forEach(b=>b.dataset.on=ytOn&&b.dataset.vid==curVid)}
+(()=>{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{$('stSub').textContent='Не вдалося завантажити плеєр YouTube. Перевір інтернет або обери синтезовані зразки'};document.head.appendChild(s)})();
 function stopSound(){clearTimeout(stopT);try{YP&&YP.stopVideo&&YP.stopVideo()}catch(e){}ytOn=false;if(AC){try{AC.close()}catch(e){}AC=null}$('radio').classList.remove('on');setIco(false)}
 const CH={M:[0,4,7],m:[0,3,7],M7:[0,4,7,11],m7:[0,3,7,10],'7':[0,4,7,10],'5':[0,7,12]};
 const SC={maj:[0,2,4,7,9],min:[0,3,5,7,10],harm:[0,2,3,5,7,8,11],phr:[0,1,4,5,7,8,10]};
@@ -214,31 +268,46 @@ function chips(){$('cScore').textContent='Очки: '+score;$('cStreak').textCon
 function showRound(){const R=rounds[i];answered=false;hintUsed=false;tried=new Set();stopSound();
  $('needle').style.left=(8+Math.random()*84)+'%';
  $('stTitle').textContent='Станція '+(i+1)+' з 10';
- $('stSub').textContent=mode=='real'?(ytReady?'Натисніть кнопку, щоб послухати 30 секунд':'Плеєр YouTube завантажується…'):'Зразок звучить просто тут, приблизно 15 секунд';
+ $('stSub').textContent=mode=='real'?(ytReady?'Натисни кнопку, щоб послухати 30 секунд':'Плеєр YouTube завантажується…'):'Зразок звучить просто тут, приблизно 15 секунд';
  $('opts').innerHTML=R.opts.map(g=>'<button class="opt" data-g="'+g+'">'+esc(G[g].n)+'</button>').join('');
  $('fb').hidden=true;$('hintText').hidden=true;$('hint').disabled=false;chips()}
 function listen(){const R=rounds[i];if(!R)return;
  if(mode=='synth'){if(AC){stopSound();return}try{playSynth(R.g,R.seed)}catch(e){$('stSub').textContent='Браузер не дозволив відтворити звук'}return}
- if(!ytReady){$('stSub').textContent='Плеєр ще завантажується, спробуйте за секунду';return}
- if(ytOn){YP.pauseVideo();return}playYT(R);$('stSub').textContent='Звучить фрагмент 30 секунд. Натисніть ще раз, щоб зупинити'}
+ if(!ytReady){$('stSub').textContent='Плеєр ще завантажується, спробуй за секунду';return}
+ if(ytOn){YP.pauseVideo();return}playYT(R);$('stSub').textContent='Звучить фрагмент 30 секунд. Натисни ще раз, щоб зупинити'}
 function answer(g){if(answered)return;answered=true;stopSound();const R=rounds[i],ok=g==R.g;
  if(ok){score+=hintUsed?5:10;streak++}else streak=0;log.push({g:R.g,pick:g,ok,tr:R.tr});
  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const v=+b.dataset.g;if(v==R.g)b.classList.add('right');else if(v==g)b.classList.add('wrong')});
  $('hint').disabled=true;chips();
- const ex=T.filter(t=>t[0]==R.g);
- const what=mode=='real'?'<p>Звучало: <b>'+esc(R.tr[1])+' — «'+esc(R.tr[2])+'»</b> (<a href="'+sp(R.tr[3])+'" target="_blank" rel="noopener">Spotify</a> · <a href="'+yt(R.tr[4])+'" target="_blank" rel="noopener">YouTube</a>)</p>'
-  :'<p>Цей зразок синтезовано за ознаками жанру. Справжні приклади: '+ex.map(t=>esc(t[1])+' — «'+esc(t[2])+'» (<a href="'+yt(t[4])+'" target="_blank" rel="noopener">YouTube</a>)').join('; ')+'.</p>';
- $('fb').innerHTML='<div class="verdict" style="color:var('+(ok?'--ok':'--acc')+')">'+(ok?'Правильно! +'+(hintUsed?5:10):'Ні, це '+esc(G[R.g].n))+'</div>'+what+
-  '<dl>'+G[R.g].f.map((f,k)=>'<dt>'+FL[k]+'</dt><dd>'+esc(f)+'</dd>').join('')+'</dl>'+
-  (!ok?'<p class="note">Ви обрали «'+esc(G[g].n)+'». Його темп: '+esc(G[g].f[1])+'; інструменти: '+esc(G[g].f[0])+'.</p>':'')+
-  '<div class="row" style="margin-top:14px"><button class="btn fill" id="next">'+(i<9?'Наступна станція':'Підсумок')+'</button>'+'<button class="btn" id="replay">Послухати ще раз</button>'+'</div>';
- $('fb').hidden=false;$('next').focus();$('next').onclick=next;$('replay').onclick=()=>{if(mode=='synth'){try{playSynth(R.g,R.seed)}catch(e){}}else if(ytReady){if(ytOn)YP.pauseVideo();else playYT(R)}}}
+ const name=k=>'«'+esc(G[k].n)+'»',tt=t=>esc(t[1])+' — «'+esc(t[2])+'»';
+ const exBtn=(t,label)=>'<button class="btn ex" data-vid="'+esc(t[4])+'" data-st="'+(t[0]==5?0:40)+'">'+(label||tt(t))+'</button>';
+ const links=t=>' <span class="note">(<a href="'+sp(t[3])+'" target="_blank" rel="noopener">Spotify</a> · <a href="'+yt(t[4])+'" target="_blank" rel="noopener">YouTube</a>)</span>';
+ const synthBtn=k=>mode=='synth'?' <button class="btn sy" data-g="'+k+'">Синтезований зразок</button>':'';
+ let body;
+ if(ok){
+  body=(mode=='real'?'<p>Звучало: <b>'+tt(R.tr)+'</b>'+links(R.tr)+'</p>':'<p>Цей зразок синтезовано за ознаками жанру. Послухай справжній приклад:</p><p>'+exBtn(T.filter(t=>t[0]==R.g)[0])+'</p>')+
+   '<dl>'+G[R.g].f.map((f,k)=>'<dt>'+FL[k]+'</dt><dd>'+esc(f)+'</dd>').join('')+'</dl>';
+ }else{
+  const mine=shuf(T.filter(t=>t[0]==g))[0],real=mode=='real'?R.tr:T.filter(t=>t[0]==R.g)[0];
+  body='<div class="step"><p>Твоя відповідь — '+name(g)+'. Ось послухай, як звучить цей жанр: <b>'+tt(mine)+'</b>.</p><div class="ext">'+exBtn(mine,'Слухати приклад')+synthBtn(g)+'</div></div>'+
+   '<div class="step"><p>А насправді це '+name(R.g)+'. '+(mode=='real'?'Щойно звучав трек':'Справжній приклад:')+' <b>'+tt(real)+'</b>.</p><div class="ext">'+exBtn(real,mode=='real'?'Послухати ще раз':'Слухати приклад')+synthBtn(R.g)+'</div></div>'+
+   '<div class="step"><p><b>Чим '+name(g)+' відрізняється від '+name(R.g)+'.</b> '+esc(diff(g,R.g))+'</p></div>'+
+   '<table class="cmp"><thead><tr><th></th><th>Твоя відповідь: '+esc(G[g].n)+'</th><th>Насправді: '+esc(G[R.g].n)+'</th></tr></thead><tbody>'+
+   FL.map((l,k)=>'<tr><th>'+l+'</th><td>'+esc(G[g].f[k])+'</td><td>'+esc(G[R.g].f[k])+'</td></tr>').join('')+'</tbody></table>';
+ }
+ $('fb').innerHTML='<div class="verdict" style="color:var('+(ok?'--ok':'--acc')+')">'+(ok?'Правильно! +'+(hintUsed?5:10):'Ні, це '+esc(G[R.g].n))+'</div>'+body+
+  '<div class="row" style="margin-top:16px"><button class="btn fill" id="next">'+(i<9?'Наступна станція':'Підсумок')+'</button>'+(ok?'<button class="btn" id="replay">Послухати ще раз</button>':'')+'</div>';
+ $('fb').hidden=false;$('next').focus();$('next').onclick=next;
+ if($('replay'))$('replay').onclick=()=>{if(mode=='synth'){try{playSynth(R.g,R.seed)}catch(e){}}else if(ytReady){if(ytOn&&curVid==R.tr[4])YP.pauseVideo();else playYT(R)}};
+ $('fb').querySelectorAll('.ex').forEach(b=>b.onclick=()=>{if(!ytReady){b.textContent='Плеєр ще завантажується';return}stopSynth();if(ytOn&&curVid==b.dataset.vid)YP.pauseVideo();else playEx(b.dataset.vid,+b.dataset.st)});
+ $('fb').querySelectorAll('.sy').forEach(b=>b.onclick=()=>{try{YP&&YP.pauseVideo&&YP.pauseVideo()}catch(e){}try{playSynth(+b.dataset.g,R.seed)}catch(e){}});
+ exUI()}
 function next(){stopSound();i++;if(i<10)showRound();else finish()}
 function finish(){chips();$('game').hidden=true;$('final').hidden=false;const right=log.filter(l=>l.ok).length;
  $('finScore').textContent=score+' очок · '+right+' з 10';
  const miss=log.filter(l=>!l.ok).map(l=>G[l.g].n);
- $('finText').textContent=miss.length?'Варто ще послухати: '+miss.join(', ')+'. Порівняйте їх у навчальній таблиці.':'Усі жанри впізнано. Спробуйте інший режим.';
- $('finList').innerHTML=log.map(l=>'<li><span>'+(mode=='real'?esc(l.tr[1])+' — «'+esc(l.tr[2])+'»':'Зразок: '+esc(G[l.g].n))+'</span><span class="tag '+(l.ok?'y':'n')+'">'+(l.ok?'вірно':'ваша відповідь: '+esc(G[l.pick].n))+'</span></li>').join('');
+ $('finText').textContent=miss.length?'Варто ще послухати: '+miss.join(', ')+'. Порівняй їх у навчальній таблиці.':'Усі жанри впізнано. Спробуй інший режим.';
+ $('finList').innerHTML=log.map(l=>'<li><span>'+(mode=='real'?esc(l.tr[1])+' — «'+esc(l.tr[2])+'»':'Зразок: '+esc(G[l.g].n))+'</span><span class="tag '+(l.ok?'y':'n')+'">'+(l.ok?'вірно':'твоя відповідь: '+esc(G[l.pick].n))+'</span></li>').join('');
  let best=0;try{best=+localStorage.getItem('gg-best-'+mode)||0;if(score>best){localStorage.setItem('gg-best-'+mode,score);best=score}}catch(e){}
  $('best').textContent='Рекорд у цьому режимі: '+Math.max(best,score)}
 function setMode(m){mode=m;$('mReal').setAttribute('aria-pressed',m=='real');$('mSynth').setAttribute('aria-pressed',m=='synth');try{localStorage.setItem('gg-mode',m)}catch(e){}
